@@ -1,0 +1,103 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MTAA DRIVING KENYA</title>
+<style>
+body{margin:0;background:#182b20;color:white;font-family:Arial;text-align:center;overflow:hidden}
+canvas{display:block;width:100%;height:78vh;background:#87ceeb}
+.controls{display:flex;justify-content:center;gap:20px;padding:12px}
+button{font-size:25px;padding:14px 25px;border:0;border-radius:12px;background:#ffb300;color:#111;font-weight:bold}
+#hud{position:absolute;top:8px;left:10px;text-align:left;font-weight:bold;text-shadow:1px 1px 3px black}
+</style>
+</head>
+<body>
+<div id="hud">🇰🇪 MTAA DRIVING<br>
+CASH: KSh <span id="cash">0</span><br>
+SCORE: <span id="score">0</span>
+</div>
+<canvas id="game"></canvas>
+<div class="controls">
+<button id="left">◀</button>
+<button id="right">▶</button>
+<button id="start">START</button>
+</div>
+<script>
+const c=document.getElementById("game");
+const ctx=c.getContext("2d");
+let w,h,x=0,score=0,cash=0,playing=false;
+let road=0,traffic=[];
+function resize(){
+w=c.width=innerWidth;
+h=c.height=innerHeight*.78;
+x=w/2;
+}
+resize();onresize=resize;
+function car(px,py,color,size=1){
+ctx.save();ctx.translate(px,py);ctx.scale(size,size);
+ctx.fillStyle="#111";
+ctx.fillRect(-23,-12,10,25);ctx.fillRect(13,-12,10,25);
+ctx.fillStyle=color;ctx.fillRect(-20,-25,40,55);
+ctx.fillStyle="#9deaff";ctx.fillRect(-15,-19,30,14);
+ctx.fillStyle="#222";ctx.fillRect(-15,5,30,12);
+ctx.fillStyle="#fff";ctx.fillRect(-16,23,8,4);ctx.fillRect(8,23,8,4);
+ctx.restore();
+}
+function draw(){
+ctx.clearRect(0,0,w,h);
+let horizon=h*.35;
+ctx.fillStyle="#82c9ef";ctx.fillRect(0,0,w,horizon);
+ctx.fillStyle="#438d42";ctx.fillRect(0,horizon,w,h);
+for(let i=0;i<9;i++){
+let bx=i*w/8;
+let bh=40+(i%3)*25;
+ctx.fillStyle=["#c77c45","#e5b85b","#b7b4a4"][i%3];
+ctx.fillRect(bx,horizon-bh, w/12,bh);
+ctx.fillStyle="#333";ctx.fillRect(bx+8,horizon-bh+10,7,9);
+ctx.fillRect(bx+23,horizon-bh+10,7,9);
+}
+ctx.fillStyle="#555";ctx.beginPath();
+ctx.moveTo(w*.43,horizon);ctx.lineTo(w*.57,horizon);
+ctx.lineTo(w*.95,h);ctx.lineTo(w*.05,h);ctx.fill();
+ctx.strokeStyle="white";ctx.lineWidth=4;
+for(let i=0;i<12;i++){
+let yy=horizon+i*(h-horizon)/12;
+let width=2+i*1.5;
+ctx.fillRect(w/2-width/2,yy,width,12+i*2);
+}
+traffic.forEach(t=>{
+car(t.x,t.y,"#e63946",.6+t.y/h*.5);
+});
+car(x,h*.83,"#ffb000",1.25);
+ctx.fillStyle="white";ctx.font="bold 18px Arial";
+ctx.fillText("NAIROBI 🇰🇪",w/2-65,35);
+}
+function loop(){
+if(playing){
+score++;
+document.getElementById("score").textContent=Math.floor(score/10);
+if(score%100===0){cash+=10;document.getElementById("cash").textContent=cash;}
+if(score%75===0)traffic.push({x:w*(.25+Math.random()*.5),y=h*.4});
+traffic.forEach(t=>t.y+=4);
+traffic=traffic.filter(t=>t.y<h+50);
+traffic.forEach(t=>{
+if(Math.abs(t.x-x)<40&&Math.abs(t.y-h*.83)<45){
+playing=false;alert("GAME OVER! Score: "+Math.floor(score/10));
+}
+});
+}
+draw();requestAnimationFrame(loop);
+}
+loop();
+function move(d){x=Math.max(w*.12,Math.min(w*.88,x+d));}
+document.getElementById("left").onpointerdown=()=>move(-35);
+document.getElementById("right").onpointerdown=()=>move(35);
+document.getElementById("start").onclick=()=>{
+score=0;cash=0;traffic=[];playing=true;
+document.getElementById("cash").textContent=0;
+document.getElementById("score").textContent=0;
+};
+</script>
+</body>
+</html>
